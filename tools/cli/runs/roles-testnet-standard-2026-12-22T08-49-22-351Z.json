@@ -1,0 +1,547 @@
+{
+  "scenario": "roles",
+  "network": "testnet",
+  "startedAt": "2026-12-22T08:49:22.351Z",
+  "commit": "d387a3bcca18608030929adf93ef102726623c8d",
+  "treeClean": true,
+  "actors": {
+    "issuer": "GBCVOTG5WXRTOO6WV3HOL5DRBTJCHXD45TE3U4HL5OXVZG6DVLZQTTAN",
+    "alice": "GCTFOVW7BZFJKENMAV2DBECOYTRADO2EJYUYYPKQLQ6OT2MFMZJKMP7F",
+    "bob": "GCLXD64WBQI6OMG25BXJB42RDZEUXUGINPB3JAOAEXKULUXL3IDFX7V2",
+    "stranger": "GBK63C537O4CZVNTUZ2NJ4TZREFR5EVFGNWV4JCFFSHCQI6HVAF37GZP",
+    "settlementIssuer": "GAR5CS44VYYY3EAZXSVQT7GET3ULXR54Q2JJEFAEYHSSZFRHRWL2GONM",
+    "carol": "GDLWZKFLWQNNRK42WVJEOX5R5MTG7JEJNIBKCHNWKLWIJIP2WSKUZ6N5"
+  },
+  "contracts": {
+    "cmtat_token": "CAYMXYUY32BAD7IVXDFI6ZZX7PRM6Q5JK72BHCISLOWLLAROWPCZOCSS",
+    "permission55": "CAQLHD6YA2DYC7JVGAQPFDQJTXRCEJDMCVJCBNJTEHJZHJDPPN3T6FDT",
+    "p55_adapter": "CASOAMEGNAX6G4D322J43DKNHBT7T52HAX437G2UYNBFHKYWI7O4SIAJ"
+  },
+  "wasmHashes": {
+    "cmtat_token": "60cb86a9c02dabdf226e522a99abbe77f2f1de83d5e41a48f5c57efa1b594d36",
+    "permission55": "94d2e132de909dcd4e78d3d944126eb5ec21e0166955eebf0845370f54db8614",
+    "p55_adapter": "359286894775efa59988478802f643696235f4ff3ba0ee53459d97c47ab973ff"
+  },
+  "steps": [
+    {
+      "name": "deploy the token, no role provider",
+      "ms": 8096,
+      "ok": true,
+      "detail": "CAYMXYUY32BAD7IVXDFI6ZZX7PRM6Q5JK72BHCISLOWLLAROWPCZOCSS"
+    },
+    {
+      "name": "deploy permission55 from the fixture; the issuer may mint and burn roles",
+      "ms": 21529,
+      "ok": true,
+      "expected": "minter and burner",
+      "actual": "minter true, burner true"
+    },
+    {
+      "name": "create a permission set and deploy p55-adapter bound to it",
+      "ms": 14660,
+      "ok": true,
+      "expected": "CAQLHD6YA2DYC7JVGAQPFDQJTXRCEJDMCVJCBNJTEHJZHJDPPN3T6FDT / set 1",
+      "actual": "CAQLHD6YA2DYC7JVGAQPFDQJTXRCEJDMCVJCBNJTEHJZHJDPPN3T6FDT / set 1"
+    },
+    {
+      "name": "the constructor owner is the admin",
+      "ms": 124,
+      "ok": true,
+      "expected": "GBCVOTG5WXRTOO6WV3HOL5DRBTJCHXD45TE3U4HL5OXVZG6DVLZQTTAN",
+      "actual": "GBCVOTG5WXRTOO6WV3HOL5DRBTJCHXD45TE3U4HL5OXVZG6DVLZQTTAN"
+    },
+    {
+      "name": "has_role(issuer, admin) answers without a member entry",
+      "ms": 125,
+      "ok": true,
+      "expected": "4294967295",
+      "actual": "4294967295"
+    },
+    {
+      "name": "no role provider is attached",
+      "ms": 129,
+      "ok": true,
+      "expected": "null",
+      "actual": "null"
+    },
+    {
+      "name": "the admin pauses and unpauses without any grant",
+      "ms": 9595,
+      "ok": true,
+      "expected": "paused, then not",
+      "actual": "paused true, then false",
+      "hash": "08d404ad67ade5849c78a845a013e80bd948a9924bdc3ac7e3e767ea47590743"
+    },
+    {
+      "name": "a stranger cannot pause",
+      "ms": 235,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "a stranger cannot grant a role",
+      "ms": 237,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "the admin grants pauser to alice; role_granted is emitted",
+      "ms": 4677,
+      "ok": true,
+      "expected": "role_granted [pauser, GCTFOVW7BZFJKENMAV2DBECOYTRADO2EJYUYYPKQLQ6OT2MFMZJKMP7F] { caller: issuer }",
+      "actual": "{\"topics\":[\"role_granted\",\"pauser\",\"GCTFOVW7BZFJKENMAV2DBECOYTRADO2EJYUYYPKQLQ6OT2MFMZJKMP7F\"],\"data\":{\"caller\":\"GBCVOTG5WXRTOO6WV3HOL5DRBTJCHXD45TE3U4HL5OXVZG6DVLZQTTAN\"}}",
+      "hash": "c24d1f8df0641fb7576eaf7f0c94f72b08932369d4e6d4ced3dca54992478370"
+    },
+    {
+      "name": "has_role(alice, pauser) is her member index",
+      "ms": 125,
+      "ok": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "name": "enumeration lists alice as the one pauser",
+      "ms": 390,
+      "ok": true,
+      "expected": "count 1, member GCTFOVW7BZFJKENMAV2DBECOYTRADO2EJYUYYPKQLQ6OT2MFMZJKMP7F, existing [pauser]",
+      "actual": "count 1, member GCTFOVW7BZFJKENMAV2DBECOYTRADO2EJYUYYPKQLQ6OT2MFMZJKMP7F, existing [pauser]"
+    },
+    {
+      "name": "alice pauses and unpauses on her grant",
+      "ms": 9601,
+      "ok": true,
+      "expected": "paused, then not",
+      "actual": "paused true, then false",
+      "hash": "234c1d5927b397f64cb00609ba60343824683b8f8c96f23dfb222eab64c7640d"
+    },
+    {
+      "name": "the admin grants minter to bob, who mints 100 to alice",
+      "ms": 9480,
+      "ok": true,
+      "expected": "100",
+      "actual": "100",
+      "hash": "58a01e9893f640117bb978b8c5e7581f5a6c452cece53f75c9b086ca1c0b9013"
+    },
+    {
+      "name": "admin is not a grantable role",
+      "ms": 228,
+      "ok": true,
+      "detail": "contract error 212"
+    },
+    {
+      "name": "a role with no name on the token is unknown",
+      "ms": 238,
+      "ok": true,
+      "detail": "contract error 203"
+    },
+    {
+      "name": "'debt' is not a role this build checks",
+      "ms": 234,
+      "ok": true,
+      "detail": "contract error 203"
+    },
+    {
+      "name": "the admin makes pauser the role admin of minter",
+      "ms": 4791,
+      "ok": true,
+      "expected": "pauser",
+      "actual": "pauser",
+      "hash": "fed569c62268c87bab0cbc4571332caf59c4c30e36abb04b349d8e6db14fae2b"
+    },
+    {
+      "name": "alice, as role admin, grants minter to the stranger and revokes it",
+      "ms": 9595,
+      "ok": true,
+      "expected": "member index 1, then not held",
+      "actual": "1, then null",
+      "hash": "d75c105c8d189fddaa05a05a23f5052246c6236e04bfa584a0999ac7cd132951"
+    },
+    {
+      "name": "bob holds no role admin over pauser",
+      "ms": 237,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "the CLI finds the seven live role entries, none archived",
+      "ms": 4043,
+      "ok": true,
+      "expected": "7 keys, 7 present, none archived",
+      "actual": "7 keys, 7 present, 0 archived: RoleCount(minter), RoleAccount(minter, 0), RoleMember(GCLXD64WBQI6OMG25BXJB42RDZEUXUGINPB3JAOAEXKULUXL3IDFX7V2, minter), RoleAdmin(minter), RoleCount(pauser), RoleAccount(pauser, 0), RoleMember(GCTFOVW7BZFJKENMAV2DBECOYTRADO2EJYUYYPKQLQ6OT2MFMZJKMP7F, pauser)"
+    },
+    {
+      "name": "freeze an address that never held a token; the index records it",
+      "ms": 7194,
+      "ok": true,
+      "expected": "freezeAccounts [GC3OK2Z4NWFMHFMGI3X3B7PJYDXH5IJNGLK6CSPNUY54ULA3UNQJYYYZ]",
+      "actual": "[GC3OK2Z4NWFMHFMGI3X3B7PJYDXH5IJNGLK6CSPNUY54ULA3UNQJYYYZ]",
+      "hash": "3f39192b0d8a71bef264b97a9f6d1ff7db5303c0e097dd4d76b75f8630b327f2"
+    },
+    {
+      "name": "cmtat-cli refresh extends all seven and the freeze entry, each beyond its previous TTL",
+      "ms": 30418,
+      "ok": true,
+      "expected": "exit 0, '7 to extend' and the freeze's '1 to extend' reported, 8 of 8 TTLs longer, each >= 119 days",
+      "actual": "exit 0, reported true, 8 of 8 longer, shortest 120.0 days"
+    },
+    {
+      "name": "cmtat-cli status reports the seven entries healthy",
+      "ms": 6249,
+      "ok": true,
+      "expected": "exit 0, '7 readable key(s), 0 past TTL'",
+      "actual": "exit 0, reported true"
+    },
+    {
+      "name": "bob renounces minter",
+      "ms": 7037,
+      "ok": true,
+      "expected": "not held, count 0",
+      "actual": "null, count 0",
+      "hash": "7641a1f9e9e829866f5e72b87bb8b575946838c53dd3e33bd5930f37d99d6daf"
+    },
+    {
+      "name": "alice cannot burn her own tokens without burner_self",
+      "ms": 231,
+      "ok": true,
+      "detail": "contract error 507"
+    },
+    {
+      "name": "the admin grants burner_self to alice, who burns 10",
+      "ms": 9455,
+      "ok": true,
+      "expected": "90",
+      "actual": "90",
+      "hash": "b8d1f0103da1be6fae0dee7238216aa57bb542b1ec1a7169ac8da622b7383c09"
+    },
+    {
+      "name": "alice approves bob for 20",
+      "ms": 5210,
+      "ok": true,
+      "expected": "20",
+      "actual": "20",
+      "hash": "9586f2951582ed17387c947f92315e4a05f65bc54895e6cc30ccd161d9f4f2d1"
+    },
+    {
+      "name": "an allowance alone does not let bob burn_from: he holds no burner_from",
+      "ms": 232,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "the admin grants burner_from to bob, who burns 10 of alice against the allowance",
+      "ms": 9585,
+      "ok": true,
+      "expected": "balance 80, allowance 10",
+      "actual": "balance 80, allowance 10",
+      "hash": "f73de0edf87b98140d774146aab3fc05ce3c09952207e2ad82ad4872a4b5ef33"
+    },
+    {
+      "name": "the admin pauses",
+      "ms": 4783,
+      "ok": true,
+      "expected": "paused",
+      "actual": "true",
+      "hash": "627b75b39d39ef5d1b6f14f3c85fe04bdbdefd08d2ecabb5797f70a428cb7fff"
+    },
+    {
+      "name": "while paused, alice cannot burn despite burner_self",
+      "ms": 237,
+      "ok": true,
+      "detail": "contract error 1000"
+    },
+    {
+      "name": "while paused, bob cannot burn_from despite burner_from",
+      "ms": 238,
+      "ok": true,
+      "detail": "contract error 1000"
+    },
+    {
+      "name": "the admin unpauses and revokes both burn grants; pauser remains",
+      "ms": 14396,
+      "ok": true,
+      "expected": "paused false, existing [pauser], balance 80",
+      "actual": "paused false, existing [pauser], balance 80",
+      "hash": "38e2e3572037b564634c0053fa8afe2552a56a64939dcb33877e4501971b9382"
+    },
+    {
+      "name": "a provider cannot be attached while a built-in grant exists",
+      "ms": 235,
+      "ok": true,
+      "detail": "contract error 205"
+    },
+    {
+      "name": "only the admin attaches a provider",
+      "ms": 228,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "the admin revokes alice; role_revoked is emitted and no grant remains",
+      "ms": 4796,
+      "ok": true,
+      "expected": "role_revoked [pauser, GCTFOVW7BZFJKENMAV2DBECOYTRADO2EJYUYYPKQLQ6OT2MFMZJKMP7F] { caller: issuer }, existing []",
+      "actual": "{\"topics\":[\"role_revoked\",\"pauser\",\"GCTFOVW7BZFJKENMAV2DBECOYTRADO2EJYUYYPKQLQ6OT2MFMZJKMP7F\"],\"data\":{\"caller\":\"GBCVOTG5WXRTOO6WV3HOL5DRBTJCHXD45TE3U4HL5OXVZG6DVLZQTTAN\"}}, existing []",
+      "hash": "1c9c4222da770872b5dcdb16347647860550e8ea799ea26d3b91a140e9d46085"
+    },
+    {
+      "name": "alice can no longer pause",
+      "ms": 248,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "the admin attaches p55-adapter; role_provider_set is emitted",
+      "ms": 4795,
+      "ok": true,
+      "expected": "role_provider CASOAMEGNAX6G4D322J43DKNHBT7T52HAX437G2UYNBFHKYWI7O4SIAJ, event provider CASOAMEGNAX6G4D322J43DKNHBT7T52HAX437G2UYNBFHKYWI7O4SIAJ",
+      "actual": "role_provider CASOAMEGNAX6G4D322J43DKNHBT7T52HAX437G2UYNBFHKYWI7O4SIAJ, event provider CASOAMEGNAX6G4D322J43DKNHBT7T52HAX437G2UYNBFHKYWI7O4SIAJ",
+      "hash": "424ed2eac0f4393f2683903dd38167b6498da68802dcc29b5edbe777c66aceec"
+    },
+    {
+      "name": "grant_role is refused: roles are managed by the provider",
+      "ms": 231,
+      "ok": true,
+      "detail": "contract error 204"
+    },
+    {
+      "name": "revoke_role is refused",
+      "ms": 228,
+      "ok": true,
+      "detail": "contract error 204"
+    },
+    {
+      "name": "set_role_admin is refused",
+      "ms": 227,
+      "ok": true,
+      "detail": "contract error 204"
+    },
+    {
+      "name": "get_role_member_count is refused",
+      "ms": 123,
+      "ok": true,
+      "detail": "contract error 204"
+    },
+    {
+      "name": "get_existing_roles is refused",
+      "ms": 123,
+      "ok": true,
+      "detail": "contract error 204"
+    },
+    {
+      "name": "the token admin holds no ADMIN the provider has not granted",
+      "ms": 131,
+      "ok": true,
+      "expected": "null",
+      "actual": "null"
+    },
+    {
+      "name": "so the token admin cannot pause",
+      "ms": 239,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "alice holds no pauser before the provider grants it",
+      "ms": 139,
+      "ok": true,
+      "expected": "null",
+      "actual": "null"
+    },
+    {
+      "name": "permission55 grants pauser to alice; the token sees it",
+      "ms": 4799,
+      "ok": true,
+      "expected": "4294967295",
+      "actual": "4294967295",
+      "hash": "042aa087df3ff7344046ee3a8309b588a9639f06d47028b2eb895214af987823"
+    },
+    {
+      "name": "alice pauses and unpauses through the provider",
+      "ms": 9631,
+      "ok": true,
+      "expected": "paused, then not",
+      "actual": "paused true, then false",
+      "hash": "ee1edb248ac5542d28b697177643767b65ec05bfce816c7378a264b4dbadbf66"
+    },
+    {
+      "name": "permission55 grants minter to bob, who mints 50 to alice",
+      "ms": 9531,
+      "ok": true,
+      "expected": "130",
+      "actual": "130",
+      "hash": "46f079a7e6bacb1b1767b5cfbce5ed6b7a6aafbd10e006420286a0b32f29299f"
+    },
+    {
+      "name": "a provider minter cannot pause: roles stay separate",
+      "ms": 237,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "a provider pauser cannot mint",
+      "ms": 250,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "a minter grant in another permission set does not count",
+      "ms": 9482,
+      "ok": true,
+      "expected": "another set than 1, has_role null",
+      "actual": "set 2, has_role null",
+      "hash": "77bbf9f9df0243bf5f185f61bb37c4001931eaa1bb62e4edbd36ab7cc9f31605"
+    },
+    {
+      "name": "permission55 revokes alice; the token sees it",
+      "ms": 4820,
+      "ok": true,
+      "expected": "null",
+      "actual": "null",
+      "hash": "47e66f29eabb80c6ff0d4d199bfd65d0ac39f96f390a13bc5c277ffdce794e12"
+    },
+    {
+      "name": "alice can no longer pause",
+      "ms": 241,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "permission55 grants its ADMIN to the stranger, who holds every role",
+      "ms": 14578,
+      "ok": true,
+      "expected": "admin 4294967295, pauser 4294967295, pause round trip",
+      "actual": "admin 4294967295, pauser 4294967295, paused true, then false",
+      "hash": "4a083b9270da6ed4fdd3ae064386609de3f0f7050bb93a8c0fe121ab573560b6"
+    },
+    {
+      "name": "a provider ADMIN cannot detach the provider: that is the token admin's",
+      "ms": 234,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "the CLI reports a provider and nothing to maintain",
+      "ms": 3035,
+      "ok": true,
+      "expected": "provider, exit 0",
+      "actual": "provider true, exit 0"
+    },
+    {
+      "name": "the token admin detaches the provider",
+      "ms": 6908,
+      "ok": true,
+      "expected": "null",
+      "actual": "null",
+      "hash": "6f4d3cdf20fe96539a6e0ab47d0d6e9b6b801a7c8f09873b2234e7506307c17e"
+    },
+    {
+      "name": "provider grants no longer count: bob cannot mint",
+      "ms": 235,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "the admin is the admin again, and the stranger is not",
+      "ms": 257,
+      "ok": true,
+      "expected": "issuer 4294967295, stranger null",
+      "actual": "issuer 4294967295, stranger null"
+    },
+    {
+      "name": "an offer past the maximum entry lifetime is refused",
+      "ms": 663,
+      "ok": true,
+      "detail": "contract error 2201"
+    },
+    {
+      "name": "the admin offers the role to carol, then cancels",
+      "ms": 9759,
+      "ok": true,
+      "expected": "admin_transfer_initiated with live_until_ledger 0",
+      "actual": "{\"topics\":[\"admin_transfer_initiated\",\"GBCVOTG5WXRTOO6WV3HOL5DRBTJCHXD45TE3U4HL5OXVZG6DVLZQTTAN\"],\"data\":{\"live_until_ledger\":0,\"new_admin\":\"GDLWZKFLWQNNRK42WVJEOX5R5MTG7JEJNIBKCHNWKLWIJIP2WSKUZ6N5\"}}",
+      "hash": "4ecd45af3191e1a6c860ce2932296385c033c910d9fd72aa11153200636d9a9c"
+    },
+    {
+      "name": "carol cannot accept a cancelled offer",
+      "ms": 231,
+      "ok": true,
+      "detail": "contract error 2200"
+    },
+    {
+      "name": "the admin offers the role to carol again; admin_transfer_initiated is emitted",
+      "ms": 3116,
+      "ok": true,
+      "expected": "admin still the issuer; event [issuer] { new_admin: carol, live_until_ledger: 6382203 }",
+      "actual": "admin GBCVOTG5WXRTOO6WV3HOL5DRBTJCHXD45TE3U4HL5OXVZG6DVLZQTTAN; event {\"topics\":[\"admin_transfer_initiated\",\"GBCVOTG5WXRTOO6WV3HOL5DRBTJCHXD45TE3U4HL5OXVZG6DVLZQTTAN\"],\"data\":{\"live_until_ledger\":6382203,\"new_admin\":\"GDLWZKFLWQNNRK42WVJEOX5R5MTG7JEJNIBKCHNWKLWIJIP2WSKUZ6N5\"}}",
+      "hash": "f2ac0380b5676796aee0333a2492c2101a77c4f223a585f294bf6c37fe740490"
+    },
+    {
+      "name": "the admin cannot renounce while an offer is open",
+      "ms": 252,
+      "ok": true,
+      "detail": "contract error 2009"
+    },
+    {
+      "name": "carol accepts; admin_transfer_completed is emitted",
+      "ms": 4808,
+      "ok": true,
+      "expected": "admin GDLWZKFLWQNNRK42WVJEOX5R5MTG7JEJNIBKCHNWKLWIJIP2WSKUZ6N5, event [GDLWZKFLWQNNRK42WVJEOX5R5MTG7JEJNIBKCHNWKLWIJIP2WSKUZ6N5] { previous_admin: issuer }",
+      "actual": "admin GDLWZKFLWQNNRK42WVJEOX5R5MTG7JEJNIBKCHNWKLWIJIP2WSKUZ6N5, event {\"topics\":[\"admin_transfer_completed\",\"GDLWZKFLWQNNRK42WVJEOX5R5MTG7JEJNIBKCHNWKLWIJIP2WSKUZ6N5\"],\"data\":{\"previous_admin\":\"GBCVOTG5WXRTOO6WV3HOL5DRBTJCHXD45TE3U4HL5OXVZG6DVLZQTTAN\"}}",
+      "hash": "8bd9fdca6578d388caae9a5e7c59ad765a2ada259d1213a3ec12adfbe4e02e0d"
+    },
+    {
+      "name": "the previous admin can no longer grant",
+      "ms": 238,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "the new admin attaches the provider again",
+      "ms": 4820,
+      "ok": true,
+      "expected": "CASOAMEGNAX6G4D322J43DKNHBT7T52HAX437G2UYNBFHKYWI7O4SIAJ",
+      "actual": "CASOAMEGNAX6G4D322J43DKNHBT7T52HAX437G2UYNBFHKYWI7O4SIAJ",
+      "hash": "74e6115648a25c6b1900107daf0464dc710cbf331b23b5c928b4c03d35faaf5e"
+    },
+    {
+      "name": "the new admin renounces with the provider attached; there is no admin",
+      "ms": 4792,
+      "ok": true,
+      "expected": "get_admin null, admin_renounced [GDLWZKFLWQNNRK42WVJEOX5R5MTG7JEJNIBKCHNWKLWIJIP2WSKUZ6N5]",
+      "actual": "null, {\"topics\":[\"admin_renounced\",\"GDLWZKFLWQNNRK42WVJEOX5R5MTG7JEJNIBKCHNWKLWIJIP2WSKUZ6N5\"],\"data\":{}}",
+      "hash": "0e76b3b03f174f0b3527292ca5c763f4647b23f8aed33ae9f2fc8e238163138d"
+    },
+    {
+      "name": "the provider is pinned: detaching fails with AdminNotSet",
+      "ms": 234,
+      "ok": true,
+      "detail": "contract error 2001"
+    },
+    {
+      "name": "permission55 still governs roles: it grants pauser, alice pauses",
+      "ms": 16414,
+      "ok": true,
+      "expected": "paused, then not",
+      "actual": "paused true, then false",
+      "hash": "8cf0a51b4b1dbf2adec406baf7f9be79cb5c36a43efff9b79bf848202e3f29c2"
+    },
+    {
+      "name": "and revoking on permission55 still takes effect",
+      "ms": 4825,
+      "ok": true,
+      "expected": "null",
+      "actual": "null",
+      "hash": "f45405c2ae61cc05ad7eaf5af82d2bba1c8d57ef8b8877e02de25cc5efbc4cf6"
+    },
+    {
+      "name": "alice can no longer pause",
+      "ms": 247,
+      "ok": true,
+      "detail": "contract error 2000"
+    }
+  ],
+  "ok": true,
+  "skippedBuild": false,
+  "variant": "standard",
+  "finishedAt": "2026-12-22T08:55:14.788Z"
+}

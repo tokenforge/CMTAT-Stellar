@@ -1,0 +1,625 @@
+{
+  "scenario": "happy-path",
+  "network": "testnet",
+  "startedAt": "2026-12-22T09:01:30.891Z",
+  "commit": "d387a3bcca18608030929adf93ef102726623c8d",
+  "treeClean": true,
+  "actors": {
+    "issuer": "GDTVL777R5FVS4YAFRVRS3PGGY72OIRLDLZK3VTXPO76AQZQUPLTC46E",
+    "alice": "GDYXKHN6EA5JNQBH3QUE357WZCFW5OYJKRRGZ3ANIBWQFOZ3DNG3OP62",
+    "bob": "GCNETZBRSJS7NC43ZCHCCTA6HVK5S5OXUUDSYHILOQJFA24MLH7RXJXI",
+    "stranger": "GAVU7SUN2NGGIWPWC5CSWA3OY7MMIRG7OUIMDDHCJ7VMKYLROETDGNTC",
+    "settlementIssuer": "GBACN5XDT7UZL5X5ADQ4MGWS3JE5DTQWBO4SU4QAWHR7MN2OL2YRLNYL"
+  },
+  "contracts": {
+    "cmtat_token": "CB44VD7HCFLS6D2FT7UBYJKEWHN3GSWYXBZWAO4YORJGT5TBNKQIWIJU",
+    "document_registry": "CAZB2D632BOZQOULBP6N7W4RE465PZBZMBIPKAZTSFZNEUD6GE7SDJLW",
+    "rule_engine": "CDKH5VGGBCEXATU7TTTNND6TY5J7UBR43S362V743NWTMLOIQHTXS7KE",
+    "rule_whitelist": "CANC5A4WY3FKXXOK3AJYGLSXG7DUKRKXAUNDVL5ZL2IFHGEX2OZ2RKIF",
+    "rule_conditional_transfer": "CBNTFKQO2ZF657WEYMELSGDXATM6IQBORCGI7NY73C6K34UPGWOFRHYF",
+    "snapshot_engine": "CCBWABNOP3VTZB56YVNYCZC3NHSLQUOLDSGDR4SEGH2G6JG3BFR4CA5L",
+    "distribution_vault": "CAOEM72M5R6AODAOURFET4QMLFEBPBRIR2EBAXHC63POMK4OSFXBSGBR",
+    "settlement_token": "CAOR6VJ37MKO3HHKMCSCWSV3VPE6ZEHK6JBTOLUITDA3OOAQTG4H6MQ4"
+  },
+  "wasmHashes": {
+    "cmtat_token": "a016c94675749854e4b50cb8d0793a4d25b914a6adb150454f4f7bc5cc17f5e4",
+    "snapshot_engine": "5068db58131cc549afccc1c0e14e29b59bd4fa869459766930a0aabec341d185",
+    "document_registry": "b063c5c9a152af9addd0daa02e1b15d878679827c5b351bd1531713bd81c7d41",
+    "rule_engine": "8ec50107b7737d32aef7f786d5901361351086b14447250f1e3cc1e8be2a8ff5",
+    "rule_whitelist": "1778324e65b45b5f322205dfb690f7143e83f6bde4d43d0181533e5d2374e0fd",
+    "rule_conditional_transfer": "f62fae14602643553e1df1bbfa9d1d2496b2e19e5f77a3ce57b400b0b78dba52",
+    "distribution_vault": "7808a7c2ca59e980f2c1d87cd8a30dd5678ae0a82645eac57b83d881da6ee992",
+    "p55_adapter": "359286894775efa59988478802f643696235f4ff3ba0ee53459d97c47ab973ff"
+  },
+  "steps": [
+    {
+      "name": "deploy and construct the seven stack contracts",
+      "ms": 76369,
+      "ok": true,
+      "expected": "cmtat_token, snapshot_engine, document_registry, rule_engine, rule_whitelist, rule_conditional_transfer, distribution_vault",
+      "actual": "cmtat_token, document_registry, rule_engine, rule_whitelist, rule_conditional_transfer, snapshot_engine, distribution_vault"
+    },
+    {
+      "name": "engine.bind_token(token)",
+      "ms": 4784,
+      "ok": true,
+      "expected": "binding readable afterwards",
+      "actual": "readable"
+    },
+    {
+      "name": "rule_whitelist.bind_executor(engine)",
+      "ms": 4791,
+      "ok": true,
+      "expected": "binding readable afterwards",
+      "actual": "readable"
+    },
+    {
+      "name": "rule_conditional_transfer.bind_executor(engine)",
+      "ms": 4785,
+      "ok": true,
+      "expected": "binding readable afterwards",
+      "actual": "readable"
+    },
+    {
+      "name": "token.set_snapshot_engine(engine)",
+      "ms": 4784,
+      "ok": true,
+      "expected": "binding readable afterwards",
+      "actual": "readable"
+    },
+    {
+      "name": "token name",
+      "ms": 126,
+      "ok": true,
+      "expected": "CMTA Token",
+      "actual": "CMTA Token"
+    },
+    {
+      "name": "token symbol",
+      "ms": 123,
+      "ok": true,
+      "expected": "CMTAT",
+      "actual": "CMTAT"
+    },
+    {
+      "name": "decimals is 0, as deployed: the spec admits no fractions unless the law permits them",
+      "ms": 122,
+      "ok": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "name": "token id",
+      "ms": 122,
+      "ok": true,
+      "expected": "CH0000000001",
+      "actual": "CH0000000001"
+    },
+    {
+      "name": "mint 1000 to alice",
+      "ms": 4697,
+      "ok": true,
+      "hash": "434f46e4b465521f03a2a35a9d698da81b55a6204f59afd0d0449e8488b0acea"
+    },
+    {
+      "name": "alice holds 1000",
+      "ms": 135,
+      "ok": true,
+      "expected": "1000",
+      "actual": "1000"
+    },
+    {
+      "name": "total supply is 1000",
+      "ms": 123,
+      "ok": true,
+      "expected": "1000",
+      "actual": "1000"
+    },
+    {
+      "name": "alice transfers 250 to bob",
+      "ms": 4683,
+      "ok": true,
+      "hash": "ae1822cb10be50dd621640660be01404a43b0f0d0495653af07a107e53d48ea8"
+    },
+    {
+      "name": "alice holds 750",
+      "ms": 125,
+      "ok": true,
+      "expected": "750",
+      "actual": "750"
+    },
+    {
+      "name": "bob holds 250",
+      "ms": 130,
+      "ok": true,
+      "expected": "250",
+      "actual": "250"
+    },
+    {
+      "name": "a stranger cannot mint",
+      "ms": 232,
+      "ok": true,
+      "detail": "contract error 2000"
+    },
+    {
+      "name": "the ERC-1643 document surface",
+      "ok": true,
+      "skipped": true,
+      "detail": "not in this variant — 4 steps not run",
+      "ms": 0
+    },
+    {
+      "name": "schedule a snapshot at 1797930282",
+      "ms": 4662,
+      "ok": true,
+      "hash": "7d814d56b882e5c4bc1dacf4615f8bd331d2a2e4a16fd55fe8b12e7ed858eeff"
+    },
+    {
+      "name": "one snapshot pending",
+      "ms": 120,
+      "ok": true,
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "name": "the snapshot exists as soon as it is scheduled",
+      "ms": 121,
+      "ok": true,
+      "expected": "true",
+      "actual": "true"
+    },
+    {
+      "name": "wait for the record date to pass, by ledger time",
+      "ms": 56360,
+      "ok": true,
+      "detail": "pending queue empty"
+    },
+    {
+      "name": "alice sells 750 to bob after the record date",
+      "ms": 2580,
+      "ok": true,
+      "hash": "c9df3b1974caaf80d137bc71f6dbf110da55032ea71f845d47529e3ed4e718fd"
+    },
+    {
+      "name": "alice now holds 0",
+      "ms": 125,
+      "ok": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "name": "but her snapshot balance is still 750",
+      "ms": 122,
+      "ok": true,
+      "expected": "750",
+      "actual": "750"
+    },
+    {
+      "name": "snapshot total supply is 1000",
+      "ms": 125,
+      "ok": true,
+      "expected": "1000",
+      "actual": "1000"
+    },
+    {
+      "name": "settlement issuer mints the dividend to the CMTAT issuer",
+      "ms": 4669,
+      "ok": true,
+      "hash": "f2f747fa56eaa764b2078f9feb526199fdde8d5fa0055a4ba2ce3a548f39d527"
+    },
+    {
+      "name": "create a distribution against the record date",
+      "ms": 4677,
+      "ok": true,
+      "hash": "b80ec4e8d4c9b66614c745bbb5933faccd32f83f342180b5950a48d28322f427",
+      "detail": "id 0"
+    },
+    {
+      "name": "fund the distribution",
+      "ms": 4687,
+      "ok": true,
+      "hash": "0e855d07474e642bff86c5a4e7d4bbe28469373250d137c27457cdf7f170aa2e"
+    },
+    {
+      "name": "the vault itself now holds the 301 just deposited",
+      "ms": 119,
+      "ok": true,
+      "expected": "301",
+      "actual": "301"
+    },
+    {
+      "name": "open claims — freezes the denominator",
+      "ms": 6793,
+      "ok": true,
+      "hash": "9f8169fa38efa6123b7ef2a5bc61412a81adc4b935b08b90516a3c5561740a32"
+    },
+    {
+      "name": "alice is owed 225: floor(301 x 750/1000), pro rata to the 750 she held at the record date",
+      "ms": 142,
+      "ok": true,
+      "expected": "225",
+      "actual": "225"
+    },
+    {
+      "name": "bob is owed 75: floor(301 x 250/1000), pro rata to the 250 he held before the record date",
+      "ms": 146,
+      "ok": true,
+      "expected": "75",
+      "actual": "75"
+    },
+    {
+      "name": "alice claims",
+      "ms": 4695,
+      "ok": true,
+      "hash": "de66a7bc574abc432608aeec4956dd83d32fb558b4b1aa0bd4748170a3f142a5"
+    },
+    {
+      "name": "alice was paid 225 of the settlement asset",
+      "ms": 126,
+      "ok": true,
+      "expected": "225",
+      "actual": "225"
+    },
+    {
+      "name": "the vault now holds 76 (301 - 225), bob's share still inside it",
+      "ms": 122,
+      "ok": true,
+      "expected": "76",
+      "actual": "76"
+    },
+    {
+      "name": "and cannot claim twice",
+      "ms": 230,
+      "ok": true,
+      "detail": "contract error 14409"
+    },
+    {
+      "name": "alice is recorded as having claimed",
+      "ms": 120,
+      "ok": true,
+      "expected": "true",
+      "actual": "true"
+    },
+    {
+      "name": "and her claimable is now 0",
+      "ms": 121,
+      "ok": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "name": "bob claims",
+      "ms": 2563,
+      "ok": true,
+      "hash": "7b9fea029b1d6d163b8a63dafa89e16ccc79e9c85da448e2879d8a0a50703734"
+    },
+    {
+      "name": "bob was paid 75 of the settlement asset",
+      "ms": 118,
+      "ok": true,
+      "expected": "75",
+      "actual": "75"
+    },
+    {
+      "name": "bob is recorded as having claimed",
+      "ms": 120,
+      "ok": true,
+      "expected": "true",
+      "actual": "true"
+    },
+    {
+      "name": "and his claimable is now 0",
+      "ms": 123,
+      "ok": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "name": "the vault holds only the stranded unit left by integer flooring: 301 - 225 - 75 = 1",
+      "ms": 118,
+      "ok": true,
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "name": "settlement issuer mints the second, smaller pool",
+      "ms": 4651,
+      "ok": true,
+      "hash": "0458d3fb0b48ef4aed288cf62304d1a2a74d587f0ff95aa0a45732ce7693449d"
+    },
+    {
+      "name": "create a second distribution, deadline at 1797930497",
+      "ms": 4657,
+      "ok": true,
+      "hash": "14a9d8d0799bf7b03ab2299addfa5b9b28cc6251ddd5dfb367500701e6faa828",
+      "detail": "id 1"
+    },
+    {
+      "name": "fund the second distribution",
+      "ms": 6810,
+      "ok": true,
+      "hash": "fc786f37d63bca49ae30ae65330f3439a1438282f66f66cba7ef579e866dbb07"
+    },
+    {
+      "name": "the vault now holds 51: the stranded unit plus the new deposit",
+      "ms": 117,
+      "ok": true,
+      "expected": "51",
+      "actual": "51"
+    },
+    {
+      "name": "exclude bob: every payout to him stops until he is re-admitted",
+      "ms": 4668,
+      "ok": true,
+      "hash": "2aee019e3ea7656930517a96bf456c4584a5d32875b5eeb464e8d0821237c00b"
+    },
+    {
+      "name": "open claims on the second distribution",
+      "ms": 4703,
+      "ok": true,
+      "hash": "4f2c0e62b0b80ad07607308311bcd093e790c7bbf8010df6dcd0af9e472e4e26"
+    },
+    {
+      "name": "snapshot_supply is 1000, the whole snapshot supply, with bob excluded",
+      "ms": 126,
+      "ok": true,
+      "expected": "1000",
+      "actual": "1000"
+    },
+    {
+      "name": "alice is owed 50 * 750 / 1000 = 37: bob's exclusion does not enlarge her share",
+      "ms": 145,
+      "ok": true,
+      "expected": "37",
+      "actual": "37"
+    },
+    {
+      "name": "bob, excluded, can claim nothing from this distribution while excluded",
+      "ms": 134,
+      "ok": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "name": "and his claim is refused",
+      "ms": 234,
+      "ok": true,
+      "detail": "contract error 14410"
+    },
+    {
+      "name": "re-admit bob before the deadline",
+      "ms": 4675,
+      "ok": true,
+      "hash": "eab348ca6c65303bcfdd6afb70530733d34fc94659591aba7d2ec2ca44decdc3"
+    },
+    {
+      "name": "bob is owed his held share, 50 * 250 / 1000 = 12",
+      "ms": 142,
+      "ok": true,
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "name": "bob claims his held share",
+      "ms": 4706,
+      "ok": true,
+      "expected": "12",
+      "actual": "12",
+      "hash": "61b524bcf946336cdd4d45e62e012286ffc2ebb6b1deb1ab5c884b1c5e573389"
+    },
+    {
+      "name": "bob now holds 87 of the settlement asset: his 75 and his held 12",
+      "ms": 124,
+      "ok": true,
+      "expected": "87",
+      "actual": "87"
+    },
+    {
+      "name": "wait for the claim deadline to pass, by ledger time",
+      "ms": 124430,
+      "ok": true,
+      "detail": "ledger at 1797930502, past 1797930497"
+    },
+    {
+      "name": "reclaim the second distribution — alice's unclaimed 37 and the floor residue",
+      "ms": 4670,
+      "ok": true,
+      "expected": "38 (the pool of 50 less bob's 12: alice's 37 plus one unit of floor residue)",
+      "actual": "38"
+    },
+    {
+      "name": "the vault is back to holding only distribution 1's stranded unit: reclaim did not touch it",
+      "ms": 126,
+      "ok": true,
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "name": "settlement issuer mints the third pool",
+      "ms": 4652,
+      "ok": true,
+      "hash": "a64d47006f4906757e5569e816ea8c860bc7a1182b219b9a397fab25bba36397"
+    },
+    {
+      "name": "create a third distribution against the same record date",
+      "ms": 4686,
+      "ok": true,
+      "hash": "99a5736b5e6dc7ef9087a56a3b1f54ff7f99c7fb06db86b1d7ee6b3b83ff1fda",
+      "detail": "id 2"
+    },
+    {
+      "name": "fund the third distribution",
+      "ms": 6798,
+      "ok": true,
+      "hash": "725fb328e2ce11053230a45600cfe2b8978dffbbb468655838e65e70eb9e39e0"
+    },
+    {
+      "name": "open claims on the third distribution",
+      "ms": 4685,
+      "ok": true,
+      "hash": "a286842b210fa6ac1a2b58a8576f7d9d4e63121a3586cbbf64c9503f7a1a38f6"
+    },
+    {
+      "name": "the settlement issuer revokes the vault itself",
+      "ms": 4659,
+      "ok": true,
+      "hash": "8b1ec53d834bb6199e689ed4bfbbb58272343cc63f9843efc8f619a002ed18ae"
+    },
+    {
+      "name": "distribute_best_effort fails with VaultCannotPay rather than blaming alice and bob",
+      "ms": 256,
+      "ok": true,
+      "detail": "contract error 14422"
+    },
+    {
+      "name": "the settlement issuer restores the vault",
+      "ms": 4678,
+      "ok": true,
+      "hash": "f57abd150a04199f9839f4316c51c6055d926a9d5d060da246cd4b051c34b97b"
+    },
+    {
+      "name": "the settlement issuer revokes alice's authorization",
+      "ms": 4667,
+      "ok": true,
+      "hash": "2b71f5659411aa79fb4954b4d6ba473946ad7259207929726cfe905c0f8f0ff0"
+    },
+    {
+      "name": "distribute refuses the whole batch with the asset's error",
+      "ms": 260,
+      "ok": true,
+      "detail": "contract error 11"
+    },
+    {
+      "name": "so bob, paid first in the batch, was reverted with it: still his 87 (75 + 12)",
+      "ms": 124,
+      "ok": true,
+      "expected": "87",
+      "actual": "87"
+    },
+    {
+      "name": "distribute_best_effort to alice and bob — alice is skipped, bob is paid",
+      "ms": 4708,
+      "ok": true,
+      "hash": "bf4b5d95d96538c8ea45de072819172ae619fc0e90f51bbae893fe4d8b4ac5f9"
+    },
+    {
+      "name": "it returned alice as skipped",
+      "ms": 0,
+      "ok": true,
+      "expected": "GDYXKHN6EA5JNQBH3QUE357WZCFW5OYJKRRGZ3ANIBWQFOZ3DNG3OP62",
+      "actual": "GDYXKHN6EA5JNQBH3QUE357WZCFW5OYJKRRGZ3ANIBWQFOZ3DNG3OP62"
+    },
+    {
+      "name": "the vault emitted payout_skipped for alice: owed 30, reason 11 (revoked)",
+      "ms": 1,
+      "ok": true,
+      "expected": "GDYXKHN6EA5JNQBH3QUE357WZCFW5OYJKRRGZ3ANIBWQFOZ3DNG3OP62 30 11",
+      "actual": "GDYXKHN6EA5JNQBH3QUE357WZCFW5OYJKRRGZ3ANIBWQFOZ3DNG3OP62 30 11"
+    },
+    {
+      "name": "and distributed with holders_paid 1",
+      "ms": 0,
+      "ok": true,
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "name": "bob was pushed 10, floor(40 x 250/1000), on top of his 87",
+      "ms": 118,
+      "ok": true,
+      "expected": "97",
+      "actual": "97"
+    },
+    {
+      "name": "alice was skipped: nothing is recorded against her",
+      "ms": 124,
+      "ok": true,
+      "expected": "false",
+      "actual": "false"
+    },
+    {
+      "name": "and she is still owed 30, floor(40 x 750/1000)",
+      "ms": 139,
+      "ok": true,
+      "expected": "30",
+      "actual": "30"
+    },
+    {
+      "name": "the vault holds alice's 30 and distribution 1's stranded unit",
+      "ms": 121,
+      "ok": true,
+      "expected": "31",
+      "actual": "31"
+    },
+    {
+      "name": "alice's own claim is refused while she is revoked",
+      "ms": 250,
+      "ok": true,
+      "detail": "contract error 11"
+    },
+    {
+      "name": "the settlement issuer restores alice",
+      "ms": 4669,
+      "ok": true,
+      "hash": "177992ff416121c11205014f57febb1d04cf0c5aeed065a0f6b936ba77a92a64"
+    },
+    {
+      "name": "alice claims what distribute_best_effort skipped",
+      "ms": 4788,
+      "ok": true,
+      "hash": "eb9c4dc3e80565ad3136ba55d78827e4d4e84d146ac764b5a59aced549ab64a3"
+    },
+    {
+      "name": "alice was paid her 30, on top of her 225",
+      "ms": 123,
+      "ok": true,
+      "expected": "255",
+      "actual": "255"
+    },
+    {
+      "name": "the vault is back to distribution 1's stranded unit",
+      "ms": 119,
+      "ok": true,
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "name": "cmtat-cli refresh extends every instance and code entry",
+      "ms": 40988,
+      "ok": true,
+      "expected": "exit 0, 8 instances and 7 code entries longer or at 120 days",
+      "actual": "exit 0, 8 instances and 7 of 7 code entries longer or at 120 days"
+    },
+    {
+      "name": "cmtat-cli status then lists every contract alive, none low, and exits 0",
+      "ms": 1583,
+      "ok": true,
+      "expected": "exit 0, 8 contracts, each instance and code present (or an asset contract)",
+      "actual": "exit 0, 8 contracts, 8 with instance and code present"
+    },
+    {
+      "name": "a fresh code entry is extended to 120 days in one fee-bumped transaction offering more than the u32 field",
+      "ms": 12690,
+      "ok": true,
+      "expected": "one fee-bumped transaction offering more than 4294967295, charged less, code at 120 days",
+      "actual": "fee-bumped, offered 7147513574, charged 6215228373, code at 120.00 days"
+    },
+    {
+      "name": "recover_balance",
+      "ok": true,
+      "skipped": true,
+      "detail": "not in this variant — 3 steps not run",
+      "ms": 0
+    }
+  ],
+  "ok": true,
+  "skippedBuild": false,
+  "variant": "light",
+  "feeBumpProbe": {
+    "wasmHash": "e6b4c4ed84a337f474b5d3d918ecda477806284181f5119ecf82393c4b50dcda",
+    "tx": "8beb2da548325010d1e8e73ab4dec648d7575c84002a6189655e6b1182232da8",
+    "fee": "7147513574",
+    "charged": "6215228373"
+  },
+  "finishedAt": "2026-12-22T09:10:14.632Z"
+}
