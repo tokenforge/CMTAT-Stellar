@@ -1,0 +1,20 @@
+[package]
+name = "rule-whitelist"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "Whitelist compliance rule for the CMTAT rule engine (spec item 23)."
+
+[lib]
+# `rlib` alongside `cdylib` so this crate's own test module can link it and use
+# the generated client, same reasoning as `rule-engine`.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+cmtat-types = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

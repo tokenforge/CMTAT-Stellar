@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/cmtat-types",
+  # The core library. **Not a deployable** — it is `rlib` only, and the three
+  # wrappers below are what become wasm. Its `[lib]` block says why.
+  "contracts/cmtat-token",
+  "contracts/cmtat-token-light",
+  "contracts/cmtat-token-standard",
+  "contracts/cmtat-token-standard-debt",
+  "contracts/p55-adapter",
+  "contracts/rule-engine",
+  "contracts/rule-whitelist",
+  "contracts/rule-conditional-transfer",
+  "contracts/distribution-vault",
+  "contracts/document-registry",
+  "contracts/snapshot-engine",
+]
+
+# Add a member when its crate is created, not before: an empty member breaks
+# `cargo build` for everyone.
+
+[workspace.package]
+authors = [
+  "Andreas Berghammer <andreas@tokenforge.io>",
+  "Markus Kluge <markus@tokenforge.io>",
+  "Lukas Steigerwald <lukas.steigerwald@tokenforge.io>",
+]
+
+[workspace.dependencies]
+soroban-sdk = "28.0.0"
+cmtat-types = { path = "crates/cmtat-types" }
+snapshot-engine = { path = "contracts/snapshot-engine" }
+
+# `overflow-checks` is load-bearing rather than hygienic here: the reference tolerates `frozen > balance` and saturates the
+# active balance to zero (reference-divergence.md D-2), so a naive
+# `balance - frozen` would trap instead of returning 0. See
+# `balance::active_balance`.
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+[profile.release-with-logs]
+inherits = "release"
+debug-assertions = true

@@ -1,0 +1,16 @@
+target/
+**/*.rs.bk
+
+# Soroban test snapshots (auto-generated on every `cargo test`)
+test_snapshots/
+
+# Soroban / Stellar CLI local state
+.soroban/
+.stellar/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+
+# Cargo.lock IS committed — see rust-toolchain.toml. Do not add it here.

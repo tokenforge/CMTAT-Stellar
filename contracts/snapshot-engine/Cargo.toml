@@ -1,0 +1,48 @@
+[package]
+name = "snapshot-engine"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "On-chain snapshot engine for CMTAT-Stellar (spec items 15-20). Bound to one token."
+
+[lib]
+# `rlib` alongside `cdylib` so this crate's own test module can link it and use
+# the generated client, same reasoning as `rule-engine` and `document-registry`.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+cmtat-types = { workspace = true }
+
+# Test-only. Selects which `cmtat-token` variant the suite drives; see the
+# dev-dependency note below. Nothing in this contract's own behaviour varies.
+[features]
+default = []
+token-full = ["cmtat-token/standard", "cmtat-token/debt"]
+
+[dev-dependencies]
+# Tests only, and a deliberate dependency *cycle* — `cmtat-token` dev-depends
+# on this crate too. Cargo permits that because neither is a normal dependency:
+# the token talks to the engine through `cmtat_types::SnapshotEngineClient` and
+# the engine talks back through `cmtat_types::LiveBalanceClient`, so the
+# production graph stays acyclic and neither contract can be built against a
+# stale copy of the other.
+#
+# The tests need the real token because a snapshot means nothing without
+# balances that moved, and because the fall-through read genuinely calls back
+# into it — a mock would prove the client compiles, not that the two halves
+# agree.
+#
+# **`default-features = false`, and which variant these tests drive is a
+# feature of this crate.** The engine is bound to a token, and
+# there are three of them. A Light token can bind an engine
+# (`reference-divergence.md` D-58), so "engine against Light" is a real
+# deployment — and with the dependency left at its defaults these tests would
+# only ever exercise the full token, silently. Run both:
+#
+#   cargo test -p snapshot-engine                      against a Light token
+#   cargo test -p snapshot-engine --features token-full  against Standard+Debt
+cmtat-token = { path = "../cmtat-token", default-features = false }
+soroban-sdk = { workspace = true, features = ["testutils"] }

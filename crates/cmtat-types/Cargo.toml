@@ -1,0 +1,44 @@
+[package]
+name = "cmtat-types"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "Types that cross a contract boundary in CMTAT-Stellar: compliance hooks, transfer kinds, account snapshots, role ids."
+
+[lib]
+crate-type = ["rlib"]
+
+# `RegistryDocument` and the `DocumentRegistry` client are gated so that a
+# variant without the document module does not compile them.
+#
+# A `#[contracttype]` emits its `contractspecv0` entry from whichever crate
+# declares it, whether or not anything links to it; `stellar contract build`
+# strips it from every contract no exported function or event of which reaches
+# it. So what keeps the type out of a published interface is the CLI, and
+# what the gate keeps out is the registry client and its types, from every crate
+# that has no use for them.
+#
+# Off by default: the crate's own tests and every contract that needs it turns
+# it on explicitly, so forgetting the flag fails to compile rather than silently
+# widening a variant's surface.
+#
+# ⚠ True of the **wasm** path only. `cmtat-token` dev-depends on
+# `document-registry`, which forces `documents` on, so in the reduced *test*
+# profiles the gated types are in scope and ungated code using them compiles.
+# The failure is still loud and still precedes any release build — it simply
+# arrives at `build-wasm.sh` rather than at `cargo test`.
+[features]
+default = []
+documents = []
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+# Compiles the gated items for the crate's own test target: it keeps the gated
+# declarations compiling under `cargo test -p cmtat-types`. No test exercises
+# them; `mod test` holds three tests, all on `AccountSnapshot::free()`.
+cmtat-types = { path = ".", features = ["documents"] }

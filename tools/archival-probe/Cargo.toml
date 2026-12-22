@@ -1,0 +1,34 @@
+[package]
+name = "archival-probe"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors = ["Andreas Berghammer <andreas@tokenforge.io>", "Markus Kluge <markus@tokenforge.io>", "Lukas Steigerwald <lukas.steigerwald@tokenforge.io>"]
+publish = false
+description = "Throwaway contract that writes one persistent entry and never extends it, so state archival can be observed on a public network."
+
+# **Deliberately its own workspace, not a member of the root one.**
+#
+# `scripts/build-wasm.sh` reports every wasm in the workspace target directory
+# against `contract_max_size_bytes`, and the README's layout lists the
+# deployables. This is neither a deployable nor a thing whose size matters, and
+# an eleventh row in that report would have to be explained every time it is
+# read. Keeping it out of the workspace keeps the count at the ten deployables
+# and keeps this crate's build honestly separate.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soroban-sdk = "27.0.5"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

@@ -1,0 +1,98 @@
+{
+  "network": "testnet",
+  "contractId": "CCJLCEIM62RXYFGVFX7F2QK2JVY7XKWKMNBR5SUWRAPBRRMPEHFKTBU2",
+  "wasmHash": "b70261c7617df7dd9b086a69824af304b6d3f14a1755ae740570b072b1ccfbb9",
+  "wasmSha256": "b70261c7617df7dd9b086a69824af304b6d3f14a1755ae740570b072b1ccfbb9",
+  "deployedAt": "2026-08-24T12:14:29.672Z",
+  "deployLedger": 4310129,
+  "value": 1,
+  "settings": {
+    "minPersistentTtl": 120960,
+    "maxEntryTtl": 3110400,
+    "startingEvictionScanLevel": 7
+  },
+  "keys": {
+    "instance": "AAAABgAAAAGSsREM9qN8FNUt/l1BWk1x+6rKY0MeypaIHhjFjyHKqQAAABQAAAAB",
+    "data": "AAAABgAAAAGSsREM9qN8FNUt/l1BWk1x+6rKY0MeypaIHhjFjyHKqQAAABAAAAABAAAAAQAAAA8AAAAFUHJvYmUAAAAAAAAB"
+  },
+  "atDeploy": {
+    "instance": {
+      "present": true,
+      "liveUntilLedgerSeq": 4431087,
+      "headroomLedgers": 120958,
+      "headroomDays": 7,
+      "verdict": "warm"
+    },
+    "data": {
+      "present": true,
+      "liveUntilLedgerSeq": 4431088,
+      "headroomLedgers": 120959,
+      "headroomDays": 7,
+      "verdict": "warm"
+    }
+  },
+  "predictedExpiry": {
+    "instanceLedger": 4431087,
+    "dataLedger": 4431088,
+    "approxAt": "2026-08-31T12:14:19.671Z"
+  },
+  "observations": [
+    {
+      "at": "2026-08-24T12:14:40.930Z",
+      "ledger": 4310131,
+      "instance": {
+        "present": true,
+        "liveUntilLedgerSeq": 4431087,
+        "headroomLedgers": 120956,
+        "headroomDays": 7,
+        "verdict": "warm"
+      },
+      "data": {
+        "present": true,
+        "liveUntilLedgerSeq": 4431088,
+        "headroomLedgers": 120957,
+        "headroomDays": 7,
+        "verdict": "warm"
+      },
+      "invocation": "ok — read() returned 1"
+    },
+    {
+      "at": "2026-10-09T14:21:39.554Z",
+      "ledger": 5106422,
+      "instance": {
+        "present": true,
+        "liveUntilLedgerSeq": 0,
+        "headroomLedgers": -5106422,
+        "headroomDays": -295.51,
+        "verdict": "expired"
+      },
+      "data": {
+        "present": true,
+        "liveUntilLedgerSeq": 0,
+        "headroomLedgers": -5106422,
+        "headroomDays": -295.51,
+        "verdict": "expired"
+      },
+      "invocation": "ok — read() returned 1"
+    },
+    {
+      "at": "2026-11-02T08:29:56.123Z",
+      "ledger": 5516911,
+      "instance": {
+        "present": true,
+        "liveUntilLedgerSeq": 0,
+        "headroomLedgers": -5516911,
+        "headroomDays": -319.27,
+        "verdict": "expired"
+      },
+      "data": {
+        "present": true,
+        "liveUntilLedgerSeq": 0,
+        "headroomLedgers": -5516911,
+        "headroomDays": -319.27,
+        "verdict": "expired"
+      },
+      "invocation": "ok — read() returned 1"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+# Scenario run records are evidence and ARE committed — see runs/README.md.
+# Nothing in this tool writes secret material, so there is no key file to
+# ignore; the entry below is a guard against that changing, not a description
+# of current behaviour.
+.secret-key
+
+# Account indexes are per-deployment OPERATOR data, not repo evidence. They are
+# ignored deliberately: losing one is an incident, and a copy sitting in a
+# git checkout would imply the repository is the backup. It is not — see
+# state/README.md.
+state/*.json
+
+# Lock files are runtime state, never committed.
+state/*.lock
+state/*.tmp

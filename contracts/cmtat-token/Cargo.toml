@@ -1,0 +1,90 @@
+[package]
+name = "cmtat-token"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "CMTAT security token for Stellar / Soroban."
+
+[lib]
+# **`rlib` only. This crate is the core library, not a deployable.** The three
+# variants are the wrapper crates beside it, and each of those is the `cdylib`
+# that becomes a wasm, with its own feature set.
+#
+# The `rlib` has to exist because every test suite links it, and Cargo does not
+# apply LTO to a unit that also produces an `rlib`, so under `cargo build` a
+# `cdylib` here would be un-LTO'd whatever the `lto` setting. `stellar contract
+# build` compiles each package with `--crate-type=cdylib`, so the deployed wasm
+# is LTO'd either way.
+crate-type = ["rlib"]
+
+# Variant selection.
+#
+# ⚠ **These only subtract under `cargo build -p` / `cargo test -p`.** A
+# `--workspace` build unifies features across the graph and hands every variant
+# the union of all of them — it compiles, it is the right size, and the Light
+# wasm exports the debt module. `scripts/build-wasm.sh` builds per package for
+# this reason and `scripts/variant-abi-status.sh` gates the result.
+[features]
+# Defaults on, so `cargo test` and every existing suite see the whole token.
+default = ["standard", "debt"]
+# The Standard base over Light: rule engine, documents and ERC-7551,
+# `information`, and the ERC20Enforcement half of enforcement (forced
+# transfer, partial freeze).
+#
+# It turns on `cmtat-types/documents` because `RegistryDocument` is declared
+# there; the gate keeps the registry client and its type out of Light's code.
+# A `#[contracttype]` emits a spec entry from the crate that declares it, and
+# the CLI strips it from any contract that cannot reach it.
+standard = ["cmtat-types/documents"]
+# Items 33-36. The one numbered module the reference itself ships both in-token
+# (`deployment/debt/`) and as an engine (`CMTA/DebtEngine`).
+debt = []
+
+[dependencies]
+soroban-sdk = { workspace = true }
+cmtat-types = { workspace = true }
+
+[dev-dependencies]
+# Items 15-20 are a separate deployable; the conformance and ported
+# suites drive the real engine rather than a mock, as items 21-23 already drive
+# the real rule engine.
+snapshot-engine = { path = "../snapshot-engine" }
+soroban-sdk = { workspace = true, features = ["testutils"] }
+# Only for tests: items 24-25 exercise the real p55-adapter + permission55
+# stack rather than MockRoleProvider (tests/common/mod.rs). The token's
+# production code never depends on this crate — it talks only to
+# cmtat_types::RoleProvider.
+p55-adapter = { path = "../p55-adapter" }
+# Only for tests, same reasoning as p55-adapter above: the unit tests on both
+# sides of the compliance boundary use mocks, so nothing would otherwise
+# exercise the real token against the real engine. `tests/rule_engine_stack.rs`
+# does, and it is the only place `bind_token` and the token's own
+# `require_auth` are proven to line up. The token's production code never
+# depends on this crate — it talks only to `cmtat_types::RuleEngine`.
+rule-engine = { path = "../rule-engine" }
+# Only for tests, same reasoning as rule-engine above: items 21-23's
+# conformance tests (tests/conformance/validation.rs) exercise the real
+# whitelist and conditional-transfer rules end to end, through a real engine,
+# rather than a mock `Rule`. The token's production code never depends on
+# either crate — it talks only to `cmtat_types::RuleEngine`.
+rule-whitelist = { path = "../rule-whitelist" }
+rule-conditional-transfer = { path = "../rule-conditional-transfer" }
+# Only for tests: items 27-32's conformance suite (tests/conformance/distribution.rs)
+# exercises the real distribution-vault contract alongside a deployed token.
+# The vault binds the **snapshot engine** at construction and reads balances
+# through it. It calls the token only to check that binding: on every
+# claim-path call it asks the engine for its token, then the token for its
+# current engine and since when (`snapshot_engine`,
+# `snapshot_engine_bound_since`; distribution-vault `claim.rs`, SN-14). So the
+# suite proves the vault <-> engine boundary and that check, with a token
+# present to move balances that the engine records.
+distribution-vault = { path = "../distribution-vault" }
+# Only for tests: the ported `DocumentModuleCommon.js` suite drives the
+# token's forwarding surface against a real registry, which is how the
+# reference's own `DocumentEngineModule` variant runs it — a mock would prove
+# the forwarding compiles, not that the two halves agree. The token's
+# production code never depends on this crate; it talks only to
+# `cmtat_types::DocumentRegistry`.
+document-registry = { path = "../document-registry" }

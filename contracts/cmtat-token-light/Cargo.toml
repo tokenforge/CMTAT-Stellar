@@ -1,0 +1,25 @@
+[package]
+name = "cmtat-token-light"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "CMTAT security token for Stellar / Soroban — Light variant."
+
+[lib]
+# `cdylib` only. A wrapper has no source of its own for a test to link, and an
+# `rlib` here would invite one to be written against the wrapper rather than
+# against the core, where every existing suite already lives.
+crate-type = ["cdylib"]
+
+[dependencies]
+# `default-features = false` is the whole mechanism. See the core crate's
+# `[features]` block for what each flag carries; the variants match CMTAT
+# Solidity's.
+cmtat-token = { path = "../cmtat-token", default-features = false }
+# ⚠ **`soroban-sdk` is deliberately not a dependency here.** It supplies the
+# `#[panic_handler]`, and a wrapper that names it links successfully with no
+# contract exports at all — see the module header. Leaving it in the manifest is
+# the very thing that comment warns about, one file away. It arrives
+# transitively through `cmtat-token`, which is what the wrapper must link.

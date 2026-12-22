@@ -1,0 +1,22 @@
+[package]
+name = "document-registry"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "ERC-1643 document registry for CMTAT-Stellar. Beyond the spec; no numbered functionality."
+
+[lib]
+# `rlib` alongside `cdylib` so this crate's own test module can link it and use
+# the generated client, same reasoning as `rule-engine` and `rule-whitelist`.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+# This contract *is* the document registry, so it needs the gated
+# `RegistryDocument` and `DocumentRegistry` client unconditionally.
+cmtat-types = { workspace = true, features = ["documents"] }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

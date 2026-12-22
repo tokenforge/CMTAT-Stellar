@@ -1,0 +1,21 @@
+[package]
+name = "rule-engine"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "Registry of composable rule contracts a CMTAT token consults on transfer, mint and burn."
+
+[lib]
+# `rlib` alongside `cdylib` so this crate's own test module can link it and use
+# the generated client. `stellar contract build` compiles the `cdylib` alone, so
+# the `rlib` does not cost the wasm its LTO.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+cmtat-types = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

@@ -1,0 +1,20 @@
+[package]
+name = "cmtat-token-standard"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "CMTAT security token for Stellar / Soroban — Standard variant."
+
+[lib]
+# `cdylib` only — same reasoning as the Light wrapper.
+crate-type = ["cdylib"]
+
+[dependencies]
+cmtat-token = { path = "../cmtat-token", default-features = false, features = ["standard"] }
+# ⚠ **`soroban-sdk` is deliberately not a dependency here.** It supplies the
+# `#[panic_handler]`, and a wrapper that names it links successfully with no
+# contract exports at all — see the module header. Leaving it in the manifest is
+# the very thing that comment warns about, one file away. It arrives
+# transitively through `cmtat-token`, which is what the wrapper must link.

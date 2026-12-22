@@ -1,0 +1,25 @@
+# Pinned so the deployed contract artifacts are reproducible by a third party.
+#
+# This is not a formality. The same source, at the same soroban-sdk version,
+# compiled by different rustc versions produces different wasm bytes. An
+# auditor — or CMTA's equivalency assessor — who cannot reproduce the deployed
+# bytecode cannot confirm that the source they reviewed is the contract that
+# runs.
+#
+# Reproducibility needs all four of: this pin, the committed Cargo.lock, the
+# contract source, and the stellar-cli version that builds the wasm. Changing
+# any one of them changes the artifact hash. The CLI is in the list because
+# `stellar contract build` writes its own version into the contract meta
+# (`cliver`), strips the spec and decides LTO. It is pinned and checked
+# before every build in `scripts/stellar-cli-pin.sh`; the version a given
+# artifact was built with is readable from it:
+# `stellar contract info meta --wasm <file>`.
+
+[toolchain]
+channel = "1.97.1"
+targets = ["wasm32v1-none"]
+
+# Named so that rustup installs them with the channel. Without them, on a fresh
+# checkout, `./scripts/check.sh` reports fmt and clippy as failures rather than
+# as missing tools.
+components = ["rustfmt", "clippy"]

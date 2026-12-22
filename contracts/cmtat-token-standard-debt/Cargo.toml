@@ -1,0 +1,24 @@
+[package]
+name = "cmtat-token-standard-debt"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "CMTAT security token for Stellar / Soroban — Standard variant with the debt module."
+
+[lib]
+# `cdylib` only — same reasoning as the other two wrappers, and see the core
+# crate's `[lib]` block for why the `rlib` lives there.
+crate-type = ["cdylib"]
+
+[dependencies]
+# The full surface. Spelled out rather than left to `default`, so that reading
+# this file tells you what the variant is without resolving a feature default
+# in another manifest.
+cmtat-token = { path = "../cmtat-token", default-features = false, features = ["standard", "debt"] }
+# ⚠ **`soroban-sdk` is deliberately not a dependency here.** It supplies the
+# `#[panic_handler]`, and a wrapper that names it links successfully with no
+# contract exports at all — see the module header. Leaving it in the manifest is
+# the very thing that comment warns about, one file away. It arrives
+# transitively through `cmtat-token`, which is what the wrapper must link.

@@ -1,0 +1,32 @@
+[package]
+name = "distribution-vault"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+authors.workspace = true
+publish = false
+description = "CMTAT Distribution module (spec items 27-32): custodies a third-party settlement asset and pays it out against a CMTAT token's snapshots."
+
+[lib]
+# `rlib` alongside `cdylib` so this crate's own test module can link it and use
+# the generated client. `stellar contract build` compiles the `cdylib` alone, so
+# the `rlib` does not cost the wasm its LTO.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+cmtat-types = { workspace = true }
+
+[dev-dependencies]
+# Tests only, for the measurements made against the real engine rather than
+# the two-line mock, whose `snapshot_balance_of_exact` is a single map lookup;
+# the real engine reads a cursor, binary-searches its entries and falls through
+# to the token for a dormant account. Production stays decoupled — the vault
+# talks to the engine through `cmtat_types::SnapshotReaderClient` and nothing
+# else.
+snapshot-engine = { workspace = true }
+soroban-sdk = { workspace = true, features = ["testutils"] }
+# Tests only: `tests/wasm_fit.rs` registers the real token, engine and vault as
+# Wasm to measure memory, which natively registered contracts do not pay. A
+# dev-dependency cycle, as `snapshot-engine`'s is.
+cmtat-token = { path = "../cmtat-token" }
